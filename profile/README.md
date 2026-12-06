@@ -1,136 +1,138 @@
 <!-- OpenLumeo | GitHub organization profile -->
 <p align="center">
   <a href="https://www.openlumeo.com/">
-    <img src="assets/openlumeo-header.svg" alt="OpenLumeo — Intelligence, measured. AI models judged by arithmetic." width="100%" />
+    <img src="assets/openlumeo-header.svg" alt="OpenLumeo: open-source symbolic verification, benchmarks and open-weight models for verifiable numerical reasoning, by Lumeo Labs. A model proposes a plan and executable checks; the Open Books kernel verifies that debits minus credits equal zero; the result is released as proven JSON or refused with the exact delta." width="100%" />
   </a>
 </p>
 
 <h1 align="center">OpenLumeo</h1>
-<p align="center"><strong>Building intelligence that can be measured, tested, and trusted.</strong></p>
+<p align="center"><strong>Open-source symbolic verification, benchmarks and open-weight models for verifiable numerical reasoning.</strong></p>
+<p align="center">The open research and verification ecosystem of <strong>Lumeo Labs</strong>.</p>
 <p align="center">
   <a href="https://www.openlumeo.com/">Website</a> &nbsp;·&nbsp;
+  <a href="https://books.openlumeo.com/">Open Books docs</a> &nbsp;·&nbsp;
   <a href="https://www.linkedin.com/company/openlumeo/">LinkedIn</a> &nbsp;·&nbsp;
   <a href="https://x.com/openlumeo">X / Twitter</a>
 </p>
 
 ---
 
-## Intelligence should answer to arithmetic.
+## Never ship an unverified number from an LLM.
 
-OpenLumeo is an AI research lab building models whose capabilities are judged by arithmetic, not the fluency of their responses.
+General-purpose language models predict text. They split digits into arbitrary tokens, flatten tables
+into sentences and produce numbers that look right. In a ledger, a reconciliation or a tax return,
+looking right is not enough: the books either balance or they do not.
 
-We are interested in a foundational question: **can a model produce results that withstand independent verification?**
-
-Arithmetic is our starting point because it makes failure observable. A calculation either satisfies its specified constraints or it does not. From numerical reasoning to structured data and computational systems, we aim to develop models that can be tested against explicit ground truth, rather than judged solely by how convincing their outputs appear.
-
-Our ambition is not simply to build models that sound intelligent. It is to build models whose intelligence can be measured.
-
-## 01 / Research agenda
-
-Our research direction spans the model, the data it learns from, the systems that execute it, and the evidence used to evaluate it.
-
-| Research direction | What we aim to investigate |
-| :--- | :--- |
-| **Arithmetic & numerical reasoning** | Exact calculation, numerical consistency, multi-step computation, and generalization to unfamiliar problems. |
-| **Verifiable model architectures** | Architectures and training objectives that improve checkable reasoning and constraint satisfaction. |
-| **Data-centric learning** | High-quality datasets, synthetic tasks with known solutions, contamination control, and curriculum design. |
-| **Structured intelligence** | Schema-constrained outputs, document understanding, data extraction, and preservation of numerical relationships. |
-| **Efficient learning & inference** | The trade-offs between model size, training compute, inference cost, latency, and verified accuracy. |
-| **Evaluation science** | Reproducible benchmarks, independent verifiers, failure taxonomies, and honest measurement of uncertainty. |
-
-## 02 / The arithmetic-first principle
-
-Fluent language is useful. Confidence is useful when calibrated. Neither is proof of correctness.
-
-For tasks with a computable reference answer or explicit constraints, we favor independent checks over model self-assessment. For tasks without a definitive answer, we use evaluation methods appropriate to the task and report their limitations. Arithmetic is a foundation for our research, not a claim that all intelligence can be reduced to a single numerical score.
+OpenLumeo builds the open pieces of a different approach: **neuro-symbolic verification**. A model
+proposes a structured plan and executable checks (`<exec_decimal>`, `<exec_sql>`); a deterministic
+symbolic kernel verifies the conservation laws in exact fixed-point arithmetic before anything is
+released. Every number carries its provenance, or the output is refused with a typed diagnostic and
+the exact delta.
 
 ```text
-INPUT  ──>  MODEL  ──>  CANDIDATE OUTPUT  ──>  INDEPENDENT CHECK
-                                                     │
-                                  ┌──────────────────┴─────────────────┐
-                                  │                                    │
-                           VERIFIED RESULT                      FAILED / UNKNOWN
-                           + evidence                           + failure reason
+MODEL  ──>  plan + <exec_decimal> / <exec_sql>  ──>  OPEN BOOKS KERNEL:  Σ debits − Σ credits = 0 ?
+                                                                │
+                                         ┌──────────────────────┴──────────────────────┐
+                                         │                                             │
+                                     RELEASE                                        REFUSE
+                         proven JSON + page/row/cell provenance        typed diagnostic + the exact delta
 ```
 
-An evaluation loop should make it possible to distinguish what the model gets right, what it gets wrong, and what cannot yet be established.
+## 01 / What we build
 
-### An illustrative task
+| Artifact | Category | What it does | Status |
+| :--- | :--- | :--- | :--- |
+| **[Open Books](https://github.com/openlumeo/OpenBooks)** | Symbolic verification kernel & MCP server | A deterministic release gate: parses financial files (bank statements, payment-gateway exports, Indian tax documents, Excel workpapers) into fixed-point records, and releases one proven JSON document only when the file's own arithmetic balances (`Detect → Parse → Normalise → Balance`). Otherwise it refuses with a typed reason. | **Early release.** `npm i -g @lumeo_hq/openbooks` or `pip install openbooks`; [docs](https://books.openlumeo.com/), [MCP server](https://books.openlumeo.com/docs/mcp). Trained and tested on synthetic data only. |
+| **[lumeo-taxdoc-bench](https://github.com/openlumeo/lumeo-taxdoc-bench)** | Benchmark & predictions | The benchmark and per-page predictions behind *Beyond the Form Number*: tax-document classification measured page by page. | **Released.** |
+<!-- At launch, uncomment this row when open-xlsx, open-docx and open-pptx are public:
+| **Lumeo Office**: [open-xlsx](https://github.com/openlumeo/open-xlsx) · [open-docx](https://github.com/openlumeo/open-docx) · [open-pptx](https://github.com/openlumeo/open-pptx) | Agent-safe Office editing (CLI, MCP server, Python) | Lets AI agents edit existing Excel, Word and PowerPoint files through JSON ops: all or nothing, every change in a receipt, untouched parts kept byte for byte, unsafe edits refused with ready-to-run fixes. Benchmarked on Paper Instruments' published Office evals: 293/305 vs 286/305 for Paper's own libraries, with 69% fewer tokens. | **Released.** |
+-->
+| **ReconBench** | Benchmark & hybrid dataset | A contamination-controlled benchmark for zero-residual numerical reasoning: multi-table reconciliation, fee and FX decomposition, tamper refusal and cell-level provenance. | **In development.** Results will be published with the release. |
+| **Lumeo-Recon v1** | Open-weight reasoning model | A compact model post-trained with RLVR to emit executable decimal and SQL checks and verified reconciliation plans for bipartite and multi-hop ledger matching. | **In development.** Weights, evaluations and limitations will be published with the release. |
 
-Given an opening balance of 1,250.00, credits of 480.25, and debits of 199.75:
+Every release is documented with its actual evaluation results, its data (synthetic or real), its
+limitations and its license. A listing above is not a claim about performance until those results
+are published.
+
+## 02 / What we hold ourselves to
+
+1. **Neuro-symbolic verification (`Σ = 0`).** Models propose; a deterministic kernel decides. An output
+   is released only when explicit conservation laws hold: `opening + Σ transactions = closing`,
+   `gross − fees − tax = net`, `Σ debits − Σ credits = 0`.
+2. **Zero-residual, audit-grade precision.** Amounts are exact decimals or fixed-point minor units, never
+   IEEE-754 floats. Every figure is bound to its page, row or cell, and at least one check must rest on evidence
+   printed in the source rather than on the parser's own arithmetic. If it cannot be proven, it is
+   refused with the exact difference, never silently "fixed".
+3. **Industry-agnostic by construction.** Numerical work comes in three universal shapes:
+   double-entry event streams, multi-table relational models and high-frequency temporal series.
+   We build verification and benchmarks for those shapes, not for one vertical.
+4. **Open and owned.** Kernels, benchmarks and weights are released openly with clear licenses, so
+   anyone can run the checks on their own data and on their own infrastructure.
+
+## 03 / An illustrative check
+
+Given an opening balance of 1,250.00, credits of 480.25 and debits of 199.75:
 
 ```text
-Expected closing balance = 1,250.00 + 480.25 - 199.75
+Expected closing balance = 1,250.00 + 480.25 − 199.75
                          = 1,530.50
 
-Candidate A: 1,530.50  -> PASS
-Candidate B: 1,530.05  -> FAIL (difference: 0.45)
+Candidate A: 1,530.50  -> RELEASE
+Candidate B: 1,530.05  -> REFUSE (delta: 0.45)
 ```
 
-The check uses exact decimal arithmetic. A plausible explanation cannot rescue Candidate B. Passing the check establishes numerical consistency for this constraint; it does not, by itself, establish that the input data is authentic or that the model used a valid reasoning process.
+The check uses exact decimal arithmetic, so a plausible explanation cannot rescue Candidate B.
+Passing it establishes that this constraint holds; it does not by itself prove that the input is
+authentic or that the reasoning was sound, which is why the kernel also binds each figure to its
+source and requires independent evidence.
 
-## 03 / How we intend to measure progress
+## 04 / How we measure
 
-We aim to evaluate models across several dimensions, rather than optimizing a single headline metric.
+We report several dimensions rather than one headline number.
 
 | Dimension | Measurement |
 | :--- | :--- |
-| Correctness | Exact-match accuracy or task-defined numerical tolerance. |
-| Consistency | Fraction of applicable constraints satisfied. |
-| Generalization | Accuracy on held-out problem families, scales, and compositions. |
-| Reliability | False acceptance rate, calibration, and accuracy at different coverage levels. |
-| Robustness | Performance under perturbations, distractors, malformed inputs, and distribution shifts. |
-| Efficiency | Verified correct outputs per unit of compute, time, and cost. |
-| Reproducibility | Documented datasets, evaluation settings, model versions, and independently repeatable results. |
-
-For an evaluation set with known answers, our basic verified accuracy metric is:
+| Correctness | Exact match, or a task-defined numerical tolerance. |
+| Zero residual | Fraction of outputs whose balances close exactly. |
+| Refusal quality | Tampered or inconsistent inputs refused, with the right reason and delta. |
+| Provenance | Fraction of released figures traced to the correct page, row or cell. |
+| Coverage and false acceptance | Outputs accepted, and incorrect outputs among them, reported side by side. |
+| Generalization | Accuracy on held-out formats, scales and compositions. |
+| Reproducibility | Versioned data, settings and model weights; results others can repeat. |
 
 ```text
-Verified accuracy = number of correct, accepted outputs / number of tasks
-Coverage          = number of accepted outputs / number of tasks
-False acceptance  = number of incorrect, accepted outputs / number of accepted outputs
+Verified accuracy = correct, accepted outputs / tasks
+Coverage          = accepted outputs / tasks
+False acceptance  = incorrect, accepted outputs / accepted outputs
 ```
 
-We distinguish a verifier passing an output from an output actually being correct. We report coverage alongside accuracy so that abstention cannot silently inflate performance. When denominators are zero, the corresponding rate is undefined rather than reported as zero.
+Coverage is always reported with accuracy, so abstaining cannot inflate a score. A rate with a zero
+denominator is reported as undefined, not as zero.
 
-## 04 / Our research philosophy
+## 05 / OpenLumeo and Lumeo Labs
 
-- **Evidence over confidence.** A claim should be supported by a test, a derivation, or observable evidence.
-- **Correctness over appearance.** A polished response is not a substitute for a correct result.
-- **Data quality over blind scale.** Dataset provenance, diversity, and integrity matter as much as volume.
-- **Failure as information.** Failed experiments and error distributions are useful research outcomes.
-- **Efficiency with accountability.** Compute and cost improvements should not come at the expense of verified reliability.
-- **Openness with responsibility.** We aim to share reproducible research artifacts where appropriate, with clear licenses, limitations, and release boundaries.
+> **Lumeo Labs** is the foundational AI lab; **OpenLumeo** is its open-source verification kernel,
+> benchmark suite and open-weight model ecosystem.
 
-## 05 / What we are building toward
+| | Role | Speaks in |
+| :--- | :--- | :--- |
+| **OpenLumeo** (this organization) | Open verification and research: Open Books, ReconBench, Lumeo-Recon | Code, proofs, benchmarks and weights |
+| **Lumeo Labs** | The foundational AI lab: quantitative base models for private fine-tuning and enterprise infrastructure where numbers must be exact | Foundation architectures, VPC deployment and enterprise SLAs |
 
-Our long-term direction is an ecosystem of models, datasets, evaluation tools, and learning systems built around verifiable intelligence.
+## 06 / Get involved
 
-| Research artifact | Intended role |
-| :--- | :--- |
-| Model families | Learn numerical, structured, and compositional tasks. |
-| Evaluation suites | Test correctness, generalization, and failure modes. |
-| Training infrastructure | Enable controlled and reproducible experiments. |
-| Verification tools | Independently validate outputs against defined constraints. |
-| Research notes | Document methods, trade-offs, negative results, and findings. |
+We work with researchers, ML engineers, mathematicians, systems engineers and builders who want
+machine-produced numbers to be checkable. If your work is in numerical reasoning, RLVR, symbolic
+execution, data engineering or evaluation, we want ideas that become experiments and experiments
+that become evidence.
 
-This is our research agenda, not a catalogue of shipped models. Public releases will be documented individually with their actual evaluation results, availability, limitations, and licensing terms.
-
-## 06 / Work with OpenLumeo
-
-We welcome conversations with researchers, ML engineers, mathematicians, systems engineers, and builders interested in making machine intelligence more measurable and dependable.
-
-Whether your work is in training, numerical methods, data engineering, model evaluation, or efficient inference, we are interested in ideas that can be turned into experiments and experiments that can be turned into evidence.
-
-Follow our research and connect with us:
-
-- [Website](https://www.openlumeo.com/)
-- [LinkedIn](https://www.linkedin.com/company/openlumeo/)
-- [X / Twitter](https://x.com/openlumeo)
+- Try [Open Books](https://books.openlumeo.com/docs/quickstart) and tell us where it refuses wrongly or releases something it should not.
+- Open an issue on any repository.
+- Follow along: [Website](https://www.openlumeo.com/) · [LinkedIn](https://www.linkedin.com/company/openlumeo/) · [X / Twitter](https://x.com/openlumeo)
 
 ---
 
 <p align="center">
   <img src="assets/openlumeo-mark.svg" alt="OpenLumeo mark" width="48" />
 </p>
-<p align="center"><strong>OpenLumeo</strong><br />Intelligence, measured.<br /><sub>Learn. Reason. Verify.</sub></p>
+<p align="center"><strong>OpenLumeo</strong> · by Lumeo Labs<br />Verifiable numerical reasoning, in the open.<br /><sub>Propose. Verify. Release, or refuse.</sub></p>
