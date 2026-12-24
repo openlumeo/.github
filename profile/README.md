@@ -1,136 +1,98 @@
 <!-- OpenLumeo | GitHub organization profile -->
 <p align="center">
-  <a href="https://www.openlumeo.com/">
-    <img src="assets/openlumeo-header.svg" alt="OpenLumeo: open-source symbolic verification, benchmarks and open-weight models for verifiable numerical reasoning, by Lumeo Labs. A model proposes a plan and executable checks; the Open Books kernel verifies that debits minus credits equal zero; the result is released as proven JSON or refused with the exact delta." width="100%" />
+  <a href="https://openlumeo.com/" target="_blank" rel="noopener noreferrer">
+    <img src="assets/openlumeo-header.png" alt="Lumeo / OpenLumeo: AI research lab in India building open, mathematically verified compilers, financial verifiers, document engines, and local-first models." width="100%" />
   </a>
 </p>
 
 <h1 align="center">OpenLumeo</h1>
-<p align="center"><strong>Open-source symbolic verification, benchmarks and open-weight models for verifiable numerical reasoning.</strong></p>
-<p align="center">The open research and verification ecosystem of <strong>Lumeo Labs</strong>.</p>
+<p align="center"><strong>Building a future where anyone can make a model of their own.</strong></p>
+<p align="center">Open, mathematically verified compilers, financial verifiers, document engines, and local-first models from <strong>Lumeo</strong> (AI Research Lab in India).</p>
 <p align="center">
-  <a href="https://www.openlumeo.com/">Website</a> &nbsp;·&nbsp;
-  <a href="https://books.openlumeo.com/">Open Books docs</a> &nbsp;·&nbsp;
-  <a href="https://www.linkedin.com/company/openlumeo/">LinkedIn</a> &nbsp;·&nbsp;
-  <a href="https://x.com/openlumeo">X / Twitter</a>
+  <a href="https://openlumeo.com/">Website</a> &nbsp;·&nbsp;
+  <a href="https://nytro.openlumeo.com/">Nytro</a> &nbsp;·&nbsp;
+  <a href="https://books.openlumeo.com/">Open Books</a> &nbsp;·&nbsp;
+  <a href="https://openlumeo.com/research">Research</a> &nbsp;·&nbsp;
+  <a href="https://discord.gg/tBz9fPC3V">Discord</a> &nbsp;·&nbsp;
+  <a href="https://x.com/Lumeo_hq">X</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/company/lumeo-hq">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:info@openlumeo.com">info@openlumeo.com</a>
 </p>
 
 ---
 
-## Never ship an unverified number from an LLM.
+## Never ship an unverified number or an unproved binary.
 
-General-purpose language models predict text. They split digits into arbitrary tokens, flatten tables
-into sentences and produce numbers that look right. In a ledger, a reconciliation or a tax return,
-looking right is not enough: the books either balance or they do not.
+General-purpose language models predict text, and unchecked native code trades safety for speed. In finance, tax reconciliation, ML inference, and systems software, "looks right" is not enough: balances either close to zero or they do not, and a compiled kernel is either mathematically proved safe or it is refused before it runs.
 
-OpenLumeo builds the open pieces of a different approach: **neuro-symbolic verification**. A model
-proposes a structured plan and executable checks (`<exec_decimal>`, `<exec_sql>`); a deterministic
-symbolic kernel verifies the conservation laws in exact fixed-point arithmetic before anything is
-released. Every number carries its provenance, or the output is refused with a typed diagnostic and
-the exact delta.
+OpenLumeo builds two complementary pillars of **verifiable computing**:
+
+1. **Proof-Carrying Native Compilation (`No Proof, No Binary`):** **[Nytro](https://nytro.openlumeo.com/)** compiles typed Python to C11, Apple Metal, and zero-SDK NVIDIA PTX speed only after discharging 22 formal safety rules and live Z3 SMT proofs, audited pre-`dlopen` by a standalone 384 KiB checker (`nytro-check`) in 130 µs.
+2. **Neuro-Symbolic Numerical Verification (`Σ = 0, or Refuse`):** **[Open Books](https://books.openlumeo.com/)**, **[Lumeo Office](https://openlumeo.com/blogs/introducing-lumeo-office)**, and **[Folio 1 Nano](https://openlumeo.com/blogs/folio-1-nano)** pair models that read messy documents with deterministic kernels that verify exact arithmetic and source provenance before releasing proven JSON or atomic file edits.
 
 ```text
-MODEL  ──>  plan + <exec_decimal> / <exec_sql>  ──>  OPEN BOOKS KERNEL:  Σ debits − Σ credits = 0 ?
-                                                                │
-                                         ┌──────────────────────┴──────────────────────┐
-                                         │                                             │
-                                     RELEASE                                        REFUSE
-                         proven JSON + page/row/cell provenance        typed diagnostic + the exact delta
+CODE PATH:       Python @verified  ──>  22 Rules + Z3 SMT  ──>  nytro-check (130 µs)  ──>  Native C11 / Metal / PTX
+                                                                       │ (1-bit tamper or proof failure -> REJECT)
+
+DOCUMENT PATH:   Financial File    ──>  Parse + Normalize  ──>  Open Books (Σ = 0 ?)  ──>  Proven JSON + Provenance
+                                                                       │ (arithmetic mismatch -> REFUSE + exact delta)
 ```
+
+---
 
 ## 01 / What we build
 
-| Artifact | Category | What it does | Status |
+| Product / Artifact | Category | What it does | Status & License |
 | :--- | :--- | :--- | :--- |
-| **[Open Books](https://github.com/openlumeo/OpenBooks)** | Symbolic verification kernel & MCP server | A deterministic release gate: parses financial files (bank statements, payment-gateway exports, Indian tax documents, Excel workpapers) into fixed-point records, and releases one proven JSON document only when the file's own arithmetic balances (`Detect → Parse → Normalise → Balance`). Otherwise it refuses with a typed reason. | **Early release.** `npm i -g @lumeo_hq/openbooks` or `pip install openbooks`; [docs](https://books.openlumeo.com/), [MCP server](https://books.openlumeo.com/docs/mcp). Trained and tested on synthetic data only. |
-| **[lumeo-taxdoc-bench](https://github.com/openlumeo/lumeo-taxdoc-bench)** | Benchmark & predictions | The benchmark and per-page predictions behind *Beyond the Form Number*: tax-document classification measured page by page. | **Released.** |
-| **Lumeo Office**: [lumeo-xlsx](https://github.com/openlumeo/lumeo-xlsx) · [lumeo-docx](https://github.com/openlumeo/lumeo-docx) · [lumeo-pptx](https://github.com/openlumeo/lumeo-pptx) | Agent-safe Office editing (CLI, MCP server, Python) | Lets AI agents edit existing Excel, Word and PowerPoint files through JSON ops: all or nothing, every change in a receipt, untouched parts kept byte for byte, unsafe edits refused with ready-to-run fixes. On Paper Instruments' published Office evals (61 tasks, 5 models): 293/305 vs 286/305 for Paper's own libraries, with 69% fewer tokens. | **Released (0.1.0).** `pip install lumeo-xlsx` / `lumeo-docx` / `lumeo-pptx`, or a binary from each repo's releases. |
-| **ReconBench** | Benchmark & hybrid dataset | A contamination-controlled benchmark for zero-residual numerical reasoning: multi-table reconciliation, fee and FX decomposition, tamper refusal and cell-level provenance. | **In development.** Results will be published with the release. |
-| **Lumeo-Recon v1** | Open-weight reasoning model | A compact model post-trained with RLVR to emit executable decimal and SQL checks and verified reconciliation plans for bipartite and multi-hop ledger matching. | **In development.** Weights, evaluations and limitations will be published with the release. |
+| **[Nytro (`v3.0.0`)](https://github.com/openlumeo/nytro)** | Formally verified Python compiler & MCP server | Compiles `@verified` Python to bounds-elided C11, Apple Metal, and zero-SDK NVIDIA PTX 8.0 with 22 formal safety rules, live Z3 SMT (`1,397/1,397 unsat`), a 384 KiB standalone auditor (`nytro-check`), and a built-in MCP 2025-03-26 server (`nytro-mcp`). **461× faster than Python** (100K-tick fixed-point VWAP), **7.27× faster than PyTorch CUDA** (1M FP64 options on NVIDIA A100), **130 µs** 1-bit tamper audit, zero runtime dependencies. | **Released (`v3.0.0`).** `pip install nytro` · [Website](https://nytro.openlumeo.com/) · [Docs](https://nytro.openlumeo.com/docs) · [Paper](https://nytro.openlumeo.com/research/nytro-paper) · [PyPI](https://pypi.org/project/nytro/). **Free for non-commercial research**; commercial use requires permission/license from `info@openlumeo.com`. |
+| **[Open Books](https://github.com/openlumeo/OpenBooks)** | Financial verification kernel & MCP server | Deterministic release gate for bank statements, payment settlements, and tax documents. Extracts into exact fixed-point records and releases source-traced JSON only when the arithmetic balances (`Detect → Parse → Normalise → Balance`), or refuses with a typed diagnostic and exact delta. | **Released.** `npm i -g @lumeo_hq/openbooks` · [Workspace & Docs](https://books.openlumeo.com/) · [MCP Server](https://books.openlumeo.com/docs/mcp) · [npm](https://www.npmjs.com/package/@lumeo_hq/openbooks). Apache-2.0. |
+| **[Folio 1 Nano](https://github.com/openlumeo/folio-1-nano)** | Compact local-first model (`33.5M` params) | Classifies 263 US and Indian tax forms offline on a laptop CPU. Achieved **96.1%** accuracy on 616 held-out pages with $0 API cost and zero cloud upload. | **Released.** [Hugging Face](https://huggingface.co/open-lumeo/folio-1-nano) · [Write-up](https://openlumeo.com/blogs/folio-1-nano). PolyForm Noncommercial 1.0.0. |
+| **Lumeo Office**: [lumeo-docx](https://github.com/openlumeo/lumeo-docx) · [lumeo-xlsx](https://github.com/openlumeo/lumeo-xlsx) · [lumeo-pptx](https://github.com/openlumeo/lumeo-pptx) | Agent-safe Office editing (CLI, Python, MCP) | Lets AI agents edit existing Word, Excel, and PowerPoint files through atomic JSON operations: every change logged in a receipt, untouched parts preserved byte for byte, unsafe edits refused cleanly. On Paper Instruments' 61 Office tasks (5 models): **293/305 passed** vs 286/305 with **69% fewer tokens** and **62% lower cost**. | **Released (`0.1.0`).** `pip install lumeo-docx` / `lumeo-xlsx` / `lumeo-pptx` · [Write-up](https://openlumeo.com/blogs/introducing-lumeo-office). MIT or Apache-2.0. |
+| **[lumeo-taxdoc-bench](https://github.com/openlumeo/lumeo-taxdoc-bench)** | Benchmark & per-page predictions | The 2,055-page tax-document classification benchmark and evaluation predictions behind *Beyond the Form Number*. | **Released.** [Hugging Face Dataset](https://huggingface.co/datasets/open-lumeo/lumeo-taxdoc-bench) · [Study](https://openlumeo.com/blogs/beyond-the-form-number). |
+| **OpenDB · OpenNS · ReconBench** | Private-cloud databases, neuro-symbolic models & benchmarks | Linked-record verification databases, private-cloud models checked against client rules before release, and contamination-controlled multi-table reconciliation benchmarks. | **In build.** Published with measured evaluations upon release. |
 
-Every release is documented with its actual evaluation results, its data (synthetic or real), its
-limitations and its license. A listing above is not a claim about performance until those results
-are published.
+---
 
-## 02 / What we hold ourselves to
+## 02 / Latest research & technical publications
 
-1. **Neuro-symbolic verification (`Σ = 0`).** Models propose; a deterministic kernel decides. An output
-   is released only when explicit conservation laws hold: `opening + Σ transactions = closing`,
-   `gross − fees − tax = net`, `Σ debits − Σ credits = 0`.
-2. **Zero-residual, audit-grade precision.** Amounts are exact decimals or fixed-point minor units, never
-   IEEE-754 floats. Every figure is bound to its page, row or cell, and at least one check must rest on evidence
-   printed in the source rather than on the parser's own arithmetic. If it cannot be proven, it is
-   refused with the exact difference, never silently "fixed".
-3. **Industry-agnostic by construction.** Numerical work comes in three universal shapes:
-   double-entry event streams, multi-table relational models and high-frequency temporal series.
-   We build verification and benchmarks for those shapes, not for one vertical.
-4. **Open and owned.** Kernels, benchmarks and weights are released openly with clear licenses, so
-   anyone can run the checks on their own data and on their own infrastructure.
-
-## 03 / An illustrative check
-
-Given an opening balance of 1,250.00, credits of 480.25 and debits of 199.75:
-
-```text
-Expected closing balance = 1,250.00 + 480.25 − 199.75
-                         = 1,530.50
-
-Candidate A: 1,530.50  -> RELEASE
-Candidate B: 1,530.05  -> REFUSE (delta: 0.45)
-```
-
-The check uses exact decimal arithmetic, so a plausible explanation cannot rescue Candidate B.
-Passing it establishes that this constraint holds; it does not by itself prove that the input is
-authentic or that the reasoning was sound, which is why the kernel also binds each figure to its
-source and requires independent evidence.
-
-## 04 / How we measure
-
-We report several dimensions rather than one headline number.
-
-| Dimension | Measurement |
-| :--- | :--- |
-| Correctness | Exact match, or a task-defined numerical tolerance. |
-| Zero residual | Fraction of outputs whose balances close exactly. |
-| Refusal quality | Tampered or inconsistent inputs refused, with the right reason and delta. |
-| Provenance | Fraction of released figures traced to the correct page, row or cell. |
-| Coverage and false acceptance | Outputs accepted, and incorrect outputs among them, reported side by side. |
-| Generalization | Accuracy on held-out formats, scales and compositions. |
-| Reproducibility | Versioned data, settings and model weights; results others can repeat. |
-
-```text
-Verified accuracy = correct, accepted outputs / tasks
-Coverage          = accepted outputs / tasks
-False acceptance  = incorrect, accepted outputs / accepted outputs
-```
-
-Coverage is always reported with accuracy, so abstaining cannot inflate a score. A rate with a zero
-denominator is reported as undefined, not as zero.
-
-## 05 / OpenLumeo and Lumeo Labs
-
-> **Lumeo Labs** is the foundational AI lab; **OpenLumeo** is its open-source verification kernel,
-> benchmark suite and open-weight model ecosystem.
-
-| | Role | Speaks in |
+| Date | Publication | Focus |
 | :--- | :--- | :--- |
-| **OpenLumeo** (this organization) | Open verification and research: Open Books, ReconBench, Lumeo-Recon | Code, proofs, benchmarks and weights |
-| **Lumeo Labs** | The foundational AI lab: quantitative base models for private fine-tuning and enterprise infrastructure where numbers must be exact | Foundation architectures, VPC deployment and enterprise SLAs |
+| **Dec 2026** | **[Nytro: Formally Verified, Proof-Carrying Native Python Compilation](https://nytro.openlumeo.com/research/nytro-paper)** | 22-rule static verification, live Z3 SMT proofs, 384 KiB independent TCB (`nytro-check`), zero-SDK NVIDIA PTX 8.0, Apple Metal, and Free-Threaded Python 3.13t safety. |
+| **Dec 2026** | **[Folio 1 Nano](https://openlumeo.com/blogs/folio-1-nano)** | Compact 33.5M-parameter tax-form classifier running offline on a laptop CPU across 263 US and Indian tax forms (96.1% accuracy on 616 held-out pages). |
+| **Dec 2026** | **[Introducing Lumeo Office](https://openlumeo.com/blogs/introducing-lumeo-office)** | Atomic, receipt-backed Office editing engines for agents: 69% fewer tokens and 62% lower cost across 61 public Office tasks. |
+| **Nov 2026** | **[Beyond the Form Number](https://openlumeo.com/blogs/beyond-the-form-number)** | Page-by-page cost and accuracy evaluation of tax-document classifiers on 2,055 pages (`lumeo-taxdoc-bench`). |
+| **Nov 2026** | **[Introducing Open Books](https://openlumeo.com/blogs/introducing-open-books)** | Fail-closed financial statement extraction with exact fixed-point arithmetic and cell-level provenance. |
 
-## 06 / Get involved
+---
 
-We work with researchers, ML engineers, mathematicians, systems engineers and builders who want
-machine-produced numbers to be checkable. If your work is in numerical reasoning, RLVR, symbolic
-execution, data engineering or evaluation, we want ideas that become experiments and experiments
-that become evidence.
+## 03 / What we hold ourselves to
 
-- Try [Open Books](https://books.openlumeo.com/docs/quickstart) and tell us where it refuses wrongly or releases something it should not.
-- Open an issue on any repository.
-- Follow along: [Website](https://www.openlumeo.com/) · [LinkedIn](https://www.linkedin.com/company/openlumeo/) · [X / Twitter](https://x.com/openlumeo)
+1. **No Proof, No Binary (and `Σ = 0`, or Refuse).** Whether compiling Python to native C11/GPU code or reconciling a bank statement, outputs are released only when formal constraints hold. Violations are refused with exact counterexamples or exact numerical deltas.
+2. **Independent, tiny trusted computing bases.** Proofs and conservation checks are auditable independently of the model or compiler that proposed them (`nytro-check` is 384 KiB with zero external Rust crates; Open Books binds every figure to its source page and row).
+3. **Honest measurement and reproducible receipts.** Every headline number carries its exact workload, comparison baseline, hardware, and reproducible script or dataset. Coverage and refusal rates are reported side by side with accuracy.
+4. **Clear licensing and ownership.** Research artifacts, benchmarks, and verifiers ship with explicit licenses so teams know exactly what is free for research and when a commercial license applies.
+
+---
+
+## 04 / Licensing & commercial inquiries
+
+Each repository states its exact license in its `LICENSE` file:
+- **Open Books** (`Apache-2.0`) and **Lumeo Office** (`MIT OR Apache-2.0`) are permissively licensed.
+- **Nytro** (`Nytro Non-Commercial Research License v1.0`) and **Folio 1 Nano** (`PolyForm Noncommercial 1.0.0`) are **free for non-commercial research, academic, educational, and personal use**. Any commercial use or production business deployment requires prior written permission and a commercial license from OpenLumeo.
+
+For commercial licenses, enterprise deployments, or research collaborations, email **[info@openlumeo.com](mailto:info@openlumeo.com)**.
+
+---
+
+## 05 / Get involved
+
+- Try **[Nytro](https://nytro.openlumeo.com/docs)** (`pip install nytro` + `nytro mcp install`) or **[Open Books](https://books.openlumeo.com/docs/quickstart)** (`npm i -g @lumeo_hq/openbooks`) and open an issue if you find an edge case.
+- Join the community on **[Discord](https://discord.gg/tBz9fPC3V)**.
+- Follow along: **[openlumeo.com](https://openlumeo.com/)** · **[X (@Lumeo_hq)](https://x.com/Lumeo_hq)** · **[LinkedIn](https://www.linkedin.com/company/lumeo-hq)** · **[info@openlumeo.com](mailto:info@openlumeo.com)**
 
 ---
 
 <p align="center">
-  <img src="assets/openlumeo-mark.svg" alt="OpenLumeo mark" width="48" />
+  <img src="assets/openlumeo-mark.svg" alt="OpenLumeo mark" width="44" />
 </p>
-<p align="center"><strong>OpenLumeo</strong> · by Lumeo Labs<br />Verifiable numerical reasoning, in the open.<br /><sub>Propose. Verify. Release, or refuse.</sub></p>
+<p align="center"><strong>OpenLumeo</strong> · Lumeo AI Research Lab, India<br /><sub>Propose. Prove. Release, or refuse.</sub></p>
